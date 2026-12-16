@@ -11,6 +11,13 @@ function HousingList({
         <section className="housing-list">
             <h2>Comparador de viviendas</h2>
 
+            <h3>Vivienda {index + 1}</h3>
+
+            <p>Provincia: {home.location_name}</p>
+            <p>Superficie: {home.surface} m²</p>
+            <p>Habitaciones: {home.bedrooms}</p>
+            <p>Baños: {home.restrooms}</p>
+
             {homes.map((home, index) => (
                 <article className="housing-item" key={home.id}>
                     <h3>Vivienda {index + 1}</h3>

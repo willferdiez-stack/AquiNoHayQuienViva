@@ -4,6 +4,7 @@ import HousingList from './components/HousingList'
 import PredictionResult from './components/PredictionResult'
 import { predictPrice } from './services/housingApi'
 import PredictionChart from './components/PredictionChart'
+import Header from './components/Header'
 import './App.css'
 
 function App() {
@@ -57,7 +58,8 @@ function App() {
     const inputs = {
       surface: homes.map(home => home.surface),
       bedrooms: homes.map(home => home.bedrooms),
-      restrooms: homes.map(home => home.restrooms)
+      restrooms: homes.map(home => home.restrooms),
+      location_name: homes.map(home => home.location_name)
     }
 
     try {
@@ -71,39 +73,68 @@ function App() {
   }
 
   return (
-    <main>
-      <h1>Aquí No Hay Quien Viva</h1>
-      <p>Calculadora del precio de alquiler</p>
+    <>
+      <Header />
 
-      <HousingForm
-        onPredict={handlePredict}
-        onAdd={handleAdd}
-        loading={loading}
-      />
+      <main className="page-shell">
+        <div className="page-intro">
+          <h1>¿Cuánto cuesta alquilar una vivienda?</h1>
+          <p>
+            Estima el precio de alquiler y compara distintas viviendas.
+          </p>
+        </div>
 
-      {loading && <p>Calculando alquiler...</p>}
+        <div className="dashboard">
 
-      {error && <p role="alert">{error}</p>}
+          <section className="search-panel" id="calculadora">
+            <h2>Datos de la vivienda</h2>
 
-      {result && (
-        <PredictionResult
-          prediction={result.prediction[0]}
-          fake={result.fake}
-        />
-      )}
+            <HousingForm
+              onPredict={handlePredict}
+              onAdd={handleAdd}
+              loading={loading}
+            />
+          </section>
 
-      <HousingList
-        homes={homes}
-        prices={prices}
-        onRemove={handleRemove}
-        onCompare={handleCompare}
-        loading={loading}
-      />
+          <section className="results-panel" id="comparador">
+            <h2>Resultados</h2>
 
-      {prices && prices.length > 0 && (
-        <PredictionChart prices={prices} />
-      )}
-    </main>
+            {loading && <p>Calculando alquiler...</p>}
+
+            {error && <p role="alert">{error}</p>}
+
+            {!result && homes.length === 0 && !loading && !error && (
+              <div className="empty-state">
+                <h3>Todavía no hay resultados</h3>
+                <p>
+                  Introduce los datos de una vivienda para consultar
+                  su alquiler estimado o añadirla a la comparativa.
+                </p>
+              </div>
+            )}
+
+            {result && (
+              <PredictionResult
+                prediction={result.prediction[0]}
+                fake={result.fake}
+              />
+            )}
+
+            <HousingList
+              homes={homes}
+              prices={prices}
+              onRemove={handleRemove}
+              onCompare={handleCompare}
+              loading={loading}
+            />
+          </section>
+        </div>
+
+        {prices && prices.length > 0 && (
+          <PredictionChart prices={prices} />
+        )}
+      </main>
+    </>
   )
 }
 
