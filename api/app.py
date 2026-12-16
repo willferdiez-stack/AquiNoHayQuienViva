@@ -172,7 +172,9 @@ def predict():
         prediction = inputs["surface"] * 10
     else:
         try:
-            prediction = model.predict(inputs)
+            # surf_bed la calcula la API: el formulario no tiene que enviarla
+            features = inputs.assign(surf_bed=inputs["surface"] * inputs["bedrooms"])
+            prediction = model.predict(features[list(model.feature_names_in_)])
         except Exception:
             log.exception("Error al predecir con %s", inputs.to_dict("list"))
             return jsonify({"error": "El modelo no ha podido hacer la predicción"}), 500
