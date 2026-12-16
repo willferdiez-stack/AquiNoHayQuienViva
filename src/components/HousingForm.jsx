@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-function HousingForm({ onPredict, loading }) {
+function HousingForm({ onPredict, onAdd, loading }) {
     const [inputs, setInputs] = useState({
         surface: '',
         bedrooms: '',
@@ -17,11 +17,23 @@ function HousingForm({ onPredict, loading }) {
     const handleSubmit = (e) => {
         e.preventDefault()
 
-        onPredict({
+        const housing = {
             surface: Number(inputs.surface),
             bedrooms: Number(inputs.bedrooms),
             restrooms: Number(inputs.restrooms)
-        })
+        }
+
+        if (e.nativeEvent.submitter?.value === 'add') {
+            onAdd(housing)
+
+            setInputs({
+                surface: '',
+                bedrooms: '',
+                restrooms: ''
+            })
+        } else {
+            onPredict(housing)
+        }
     }
 
     return (
@@ -59,8 +71,21 @@ function HousingForm({ onPredict, loading }) {
                 required
             />
 
-            <button type="submit" disabled={loading}>
-                {loading ? 'Calculando...' : 'Calcular alquiler'}
+            <button
+                type="submit"
+                value="predict"
+                disabled={loading}
+            >
+                Calcular alquiler
+            </button>
+
+            <button
+                type="submit"
+                value="add"
+                className="secondary-button"
+                disabled={loading}
+            >
+                Añadir a la comparativa
             </button>
         </form>
     )
