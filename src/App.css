@@ -1,0 +1,313 @@
+/* Cabecera */
+
+.site-header {
+  background: #ffffff;
+  border-bottom: 3px solid #047857;
+}
+
+.header-content {
+  max-width: 1200px;
+  margin: auto;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #047857;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.brand-icon {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  background: #047857;
+  border-radius: 12px;
+}
+
+.brand-icon::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  background: white;
+  clip-path: polygon(50% 0%,
+      100% 42%,
+      88% 42%,
+      88% 100%,
+      60% 100%,
+      60% 65%,
+      40% 65%,
+      40% 100%,
+      12% 100%,
+      12% 42%,
+      0% 42%);
+}
+
+/* Estructura principal */
+
+.page-shell {
+  max-width: 1200px;
+  margin: auto;
+  padding: 40px 24px;
+}
+
+.page-intro {
+  margin-bottom: 32px;
+}
+
+.page-intro h1 {
+  font-size: clamp(26px, 4vw, 36px);
+  margin: 0 0 12px;
+}
+
+.page-intro p {
+  color: #64748b;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* Tarjetas */
+
+.search-panel,
+.results-panel,
+.prediction-chart {
+  background: white;
+  padding: 28px;
+  border: 1px solid #e0e5e2;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px #00000005;
+  min-width: 0;
+}
+
+h2 {
+  margin: 0 0 24px;
+  font-size: 22px;
+}
+
+/* Formulario */
+
+.housing-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field-wide,
+.form-actions {
+  grid-column: 1 / -1;
+}
+
+label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #cbd5d1;
+  border-radius: 8px;
+  background: #fafbf9;
+}
+
+input:focus {
+  outline: 2px solid #047857;
+  outline-offset: 2px;
+}
+
+.form-actions {
+  display: grid;
+  gap: 12px;
+}
+
+/* Botones */
+
+button {
+  background: #047857;
+  color: white;
+  padding: 14px 18px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #065f46;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.secondary-button {
+  background: white;
+  color: #047857;
+  border-color: #047857;
+}
+
+.secondary-button:hover {
+  background: #ecfdf5;
+}
+
+/* Resultados */
+
+.empty-state {
+  padding: 40px 20px;
+  text-align: center;
+  background: #f4f6f5;
+  border: 1px dashed #cbd5d1;
+  border-radius: 10px;
+}
+
+.empty-state p {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.results-panel>section:not(.housing-list) {
+  padding: 24px;
+  background: #ecfdf5;
+  border-radius: 10px;
+  margin-bottom: 24px;
+}
+
+.results-panel>section:not(.housing-list)>p {
+  font-size: 36px;
+  color: #047857;
+  font-weight: 800;
+  margin: 10px 0;
+}
+
+/* Comparador */
+
+.housing-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.housing-list>h2,
+.housing-list>button {
+  grid-column: 1 / -1;
+}
+
+.housing-item {
+  padding: 20px;
+  border: 1px solid #e0e5e2;
+  border-radius: 10px;
+}
+
+.housing-item h3 {
+  margin-top: 0;
+}
+
+.housing-item p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.housing-item strong {
+  display: block;
+  font-size: 20px;
+  color: #047857;
+  margin: 18px 0;
+}
+
+.delete-button {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.delete-button:hover {
+  background: #fecaca;
+}
+
+/* Gráficas */
+
+.prediction-chart {
+  margin-top: 24px;
+  overflow: hidden;
+}
+
+[role="alert"] {
+  color: #b91c1c;
+}
+
+/* Diseño responsive */
+
+@media (max-width: 800px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  .header-content {
+    flex-direction: column;
+  }
+
+  .page-shell {
+    padding: 24px 16px;
+  }
+
+  .search-panel,
+  .results-panel,
+  .prediction-chart {
+    padding: 20px;
+  }
+}
+
+.field small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+input:disabled {
+  background-color: #e5e7eb;
+  cursor: not-allowed;
+}
+
+input:invalid:not(:placeholder-shown) {
+  border-color: #dc2626;
+}
+
+select {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #cbd5d1;
+  border-radius: 8px;
+  background: #fafbf9;
+  color: #202c29;
+  font: inherit;
+  cursor: pointer;
+}
+
+select:focus {
+  outline: 2px solid #047857;
+  outline-offset: 2px;
+}
+
+select:disabled {
+  background-color: #e5e7eb;
+  cursor: not-allowed;
+}

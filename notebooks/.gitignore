@@ -1,0 +1,5 @@
+*
+!.gitignore
+!housing.zip
+!test.ipynb
+!*.ipynb
