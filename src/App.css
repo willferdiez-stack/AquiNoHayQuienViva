@@ -290,3 +290,24 @@ input:disabled {
 input:invalid:not(:placeholder-shown) {
   border-color: #dc2626;
 }
+
+select {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #cbd5d1;
+  border-radius: 8px;
+  background: #fafbf9;
+  color: #202c29;
+  font: inherit;
+  cursor: pointer;
+}
+
+select:focus {
+  outline: 2px solid #047857;
+  outline-offset: 2px;
+}
+
+select:disabled {
+  background-color: #e5e7eb;
+  cursor: not-allowed;
+}

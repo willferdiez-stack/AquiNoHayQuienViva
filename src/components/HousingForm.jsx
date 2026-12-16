@@ -1,11 +1,17 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { getLocations } from '../services/housingApi'
 
 function HousingForm({ onPredict, onAdd, loading }) {
     const [inputs, setInputs] = useState({
         surface: '',
         bedrooms: '',
-        restrooms: ''
+        restrooms: '',
+        location_name: ''
     })
+
+    const [locations, setLocations] = useState([])
+    const [loadingLocations, setLoadingLocations] = useState(true)
+    const [locationError, setLocationError] = useState(null)
 
     const surface = Number(inputs.surface)
     const bedrooms = Number(inputs.bedrooms)
@@ -52,24 +58,76 @@ function HousingForm({ onPredict, onAdd, loading }) {
         const housing = {
             surface: Number(inputs.surface),
             bedrooms: Number(inputs.bedrooms),
-            restrooms: Number(inputs.restrooms)
+            restrooms: Number(inputs.restrooms),
+            location_name: inputs.location_name
         }
 
         if (e.nativeEvent.submitter?.value === 'add') {
             onAdd(housing)
 
-            setInputs({
+            setInputs(previous => ({
+                ...previous,
                 surface: '',
                 bedrooms: '',
                 restrooms: ''
-            })
+            }))
         } else {
             onPredict(housing)
         }
     }
 
+    useEffect(() => {
+        const controller = new AbortController()
+
+        getLocations(controller.signal)
+            .then(data => {
+                setLocations(data)
+            })
+            .catch(error => {
+                if (error.name !== 'AbortError') {
+                    setLocationError(error.message)
+                }
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) {
+                    setLoadingLocations(false)
+                }
+            })
+
+        return () => controller.abort()
+    }, [])
+
     return (
         <form className="housing-form" onSubmit={handleSubmit}>
+
+            <div className="field field-wide">
+                <label htmlFor="location_name">Provincia</label>
+
+                <select
+                    id="location_name"
+                    name="location_name"
+                    value={inputs.location_name}
+                    onChange={handleChange}
+                    disabled={loadingLocations || locations.length === 0}
+                    required
+                >
+                    <option value="">
+                        {loadingLocations
+                            ? 'Cargando provincias...'
+                            : 'Selecciona una provincia'}
+                    </option>
+
+                    {locations.map(location => (
+                        <option key={location} value={location}>
+                            {location}
+                        </option>
+                    ))}
+                </select>
+
+                {locationError && (
+                    <small role="alert">{locationError}</small>
+                )}
+            </div>
 
             <div className="field field-wide">
                 <label htmlFor="surface">Superficie (m²)</label>
@@ -131,7 +189,7 @@ function HousingForm({ onPredict, onAdd, loading }) {
                 <button
                     type="submit"
                     value="predict"
-                    disabled={loading}
+                    disabled={loading || loadingLocations || !inputs.location_name}
                 >
                     Calcular alquiler
                 </button>
@@ -140,7 +198,7 @@ function HousingForm({ onPredict, onAdd, loading }) {
                     type="submit"
                     value="add"
                     className="secondary-button"
-                    disabled={loading}
+                    disabled={loading || loadingLocations || !inputs.location_name}
                 >
                     Añadir a la comparativa
                 </button>

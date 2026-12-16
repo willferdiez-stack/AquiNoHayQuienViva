@@ -58,7 +58,8 @@ function App() {
     const inputs = {
       surface: homes.map(home => home.surface),
       bedrooms: homes.map(home => home.bedrooms),
-      restrooms: homes.map(home => home.restrooms)
+      restrooms: homes.map(home => home.restrooms),
+      location_name: homes.map(home => home.location_name)
     }
 
     try {
