@@ -3,6 +3,7 @@ import math
 import os
 import pickle
 import threading
+import unicodedata
 from pathlib import Path
 
 import numpy as np
@@ -77,6 +78,21 @@ class ModelStore:
             log.exception("No se ha podido cargar el modelo")
         self.mtime = mtime
 
+    def needs_location(self):
+        """¿El modelo actual usa la provincia?"""
+        return "location_name" in getattr(self.get(), "feature_names_in_", [])
+
+    def locations(self):
+        """Provincias que conoce el modelo, en orden alfabético."""
+        if not self.needs_location():
+            return []
+        encoder = self.get().named_steps["prep"].named_transformers_["prov"]
+        # Sin quitar las tildes, Ávila saldría la última
+        return sorted(
+            (str(name) for name in encoder.categories_[0]),
+            key=lambda name: unicodedata.normalize("NFD", name).encode("ascii", "ignore"),
+        )
+
     def info(self):
         model = self.get()
         return {
@@ -97,7 +113,7 @@ models = ModelStore(MODEL_PATH)
 def read_inputs(data):
     """Valida los datos y los convierte en un DataFrame."""
     if not isinstance(data, dict):
-        raise ValueError("Hay que enviar un JSON con surface, bedrooms y restrooms")
+        raise ValueError("Hay que enviar un JSON con surface, bedrooms, restrooms y location_name")
 
     clean = {}
     for name in COLUMNS:
@@ -111,9 +127,25 @@ def read_inputs(data):
             raise ValueError(f"Como máximo se pueden predecir {MAX_ROWS} viviendas por petición")
         clean[name] = [to_number(name, value) for value in values]
 
+    if models.needs_location():
+        clean["location_name"] = read_locations(data)
+
     if len({len(numbers) for numbers in clean.values()}) != 1:
-        raise ValueError("Las tres listas deben tener la misma longitud")
-    return pd.DataFrame(clean, columns=COLUMNS)
+        raise ValueError("Todas las listas deben tener la misma longitud")
+    return pd.DataFrame(clean)
+
+
+def read_locations(data):
+    """Comprueba que las provincias existen en el modelo."""
+    if "location_name" not in data:
+        raise ValueError("Falta el campo location_name")
+    values = data["location_name"]
+    values = values if isinstance(values, list) else [values]
+    valid = set(models.locations())
+    for value in values:
+        if not isinstance(value, str) or value not in valid:
+            raise ValueError(f"Provincia no válida: {value}. La lista está en /locations")
+    return values
 
 
 def to_number(name, value):
@@ -155,6 +187,12 @@ def model_info():
     })
 
 
+@app.route("/locations")
+def locations():
+    """Lista de provincias para el desplegable del formulario."""
+    return jsonify({"locations": models.locations()})
+
+
 @app.route("/predict", methods=["POST"])
 def predict():
     try:
@@ -172,8 +210,10 @@ def predict():
         prediction = inputs["surface"] * 10
     else:
         try:
-            # surf_bed la calcula la API: el formulario no tiene que enviarla
-            features = inputs.assign(surf_bed=inputs["surface"] * inputs["bedrooms"])
+            # surf_bed (metros por habitación) la calcula la API, no el formulario.
+            # Un estudio con 0 habitaciones cuenta como 1, igual que en los datos.
+            bedrooms = inputs["bedrooms"].clip(lower=1)
+            features = inputs.assign(bedrooms=bedrooms, surf_bed=inputs["surface"] / bedrooms)
             prediction = model.predict(features[list(model.feature_names_in_)])
         except Exception:
             log.exception("Error al predecir con %s", inputs.to_dict("list"))
